@@ -142,3 +142,17 @@
     @apply font-heading tracking-tight;
   }
 }
+
+@media print {
+  .print\:hidden {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+  }
+  
+  header {
+    border-bottom: 2px solid #eee !important;
+  }
+}

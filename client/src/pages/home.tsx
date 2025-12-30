@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { Plus, Wallet, TrendingUp, TrendingDown, Filter } from "lucide-react";
-import { format, startOfMonth, endOfMonth, isSameMonth } from "date-fns";
+import { format, startOfMonth, endOfMonth, isSameMonth, startOfYear, endOfYear, eachMonthOfInterval } from "date-fns";
 import { ms } from "date-fns/locale";
+import { Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -100,16 +101,20 @@ export default function Home() {
     setIsFormOpen(true);
   };
 
-  const months = Array.from({ length: 12 }, (_, i) => {
-    const d = new Date();
-    d.setMonth(d.getMonth() - i);
-    return d;
-  });
+  const months = useMemo(() => {
+    const start = startOfYear(new Date());
+    const end = endOfYear(new Date());
+    return eachMonthOfInterval({ start, end }).reverse();
+  }, []);
+
+  const handlePrint = () => {
+    window.print();
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20">
+    <div className="min-h-screen bg-slate-50/50 pb-20 print:bg-white print:pb-0">
       {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-10">
+      <header className="bg-white border-b sticky top-0 z-10 print:static">
         <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="bg-primary/10 p-2 rounded-lg">
@@ -118,23 +123,28 @@ export default function Home() {
             <h1 className="font-heading font-bold text-xl tracking-tight">Belanjawanku</h1>
           </div>
           
-          <Select 
-            value={selectedMonth} 
-            onValueChange={setSelectedMonth}
-          >
-            <SelectTrigger className="w-[140px] h-9 border-none bg-slate-100 font-medium">
-              <SelectValue>
-                {format(new Date(selectedMonth), 'MMM yyyy', { locale: ms })}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent align="end">
-              {months.map((date) => (
-                <SelectItem key={date.toISOString()} value={date.toISOString()}>
-                  {format(date, 'MMMM yyyy', { locale: ms })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={handlePrint} className="h-9 w-9 text-slate-500">
+              <Printer className="h-5 w-5" />
+            </Button>
+            <Select 
+              value={selectedMonth} 
+              onValueChange={setSelectedMonth}
+            >
+              <SelectTrigger className="w-[140px] h-9 border-none bg-slate-100 font-medium">
+                <SelectValue>
+                  {format(new Date(selectedMonth), 'MMM yyyy', { locale: ms })}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent align="end">
+                {months.map((date) => (
+                  <SelectItem key={date.toISOString()} value={date.toISOString()}>
+                    {format(date, 'MMMM yyyy', { locale: ms })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </header>
 
@@ -191,7 +201,7 @@ export default function Home() {
       </main>
 
       {/* Floating Action Button */}
-      <div className="fixed bottom-6 right-6 lg:right-[calc(50%-20rem)] z-50">
+      <div className="fixed bottom-6 right-6 lg:right-[calc(50%-20rem)] z-50 print:hidden">
         <Button 
           size="lg" 
           className="h-14 w-14 rounded-full shadow-lg bg-primary hover:bg-emerald-600 transition-transform hover:scale-105"
