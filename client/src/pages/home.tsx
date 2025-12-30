@@ -9,6 +9,7 @@ import { DashboardCard } from "@/components/dashboard-card";
 import { TransactionList } from "@/components/transaction-list";
 import { TransactionForm } from "@/components/transaction-form";
 import { SummaryChart } from "@/components/summary-chart";
+import { SavingsDashboard } from "@/components/savings-dashboard";
 import { 
   getTransactions, 
   saveTransaction, 
@@ -169,6 +170,9 @@ export default function Home() {
 
         {/* Chart */}
         <SummaryChart data={chartData} />
+
+        {/* Savings Dashboard */}
+        <SavingsDashboard />
 
         {/* Transactions List */}
         <div className="space-y-4">
